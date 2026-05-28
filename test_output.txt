@@ -1,0 +1,11 @@
+15/01/2026 10:54 - <p>Quando anexamos um WI no caso, o cliente tenta visualizar clicando em cima da palavra que tem o link para redirecionamento do WI, porém, o usuário não tem acesso e não consegue realizar o acompanhamento.</p><p>Usuário: Humberto Luiz Furini Júnior</p><p>Caso referencia 864296</p>
+
+02/02/2026 09:33 - <p>Bom dia Diego.</p><p><br data-mce-bogus="1"/></p><p>Esse usuário Humberto Luiz Furini Júnior, já está com acesso ao portal de WI.</p><p>Por acaso tens a senha de acesso dele pra gente fazer um teste de acesso?</p><p><br data-mce-bogus="1"/></p><p><br data-mce-bogus="1"/></p>
+
+02/02/2026 11:05 - <p>O portal de evolução está apresentando um erro ao tentar logar no site.</p><p><br/></p><p>Não foi possível realizar login. Entre em contato com a Useall.<br/><br/></p><p>O portal está apresentando um erro de Estamos em manutenção, mas não achei nenhum caso sobre o assunto.</p><p><br/></p><p>Tentei o acesso com o usuário/senha</p><p>Acessar <a href="https://useallcloud.com.br/portalcliente/#inicio">https://useallcloud.com.br/portalcliente/#inicio</a> com esses usuário e senhas e depois acessar o portal de evolução.</p><p><br data-mce-bogus="1"/></p><p> </p><p><a href="mailto:HUMBERTO.FURINI@CERFOX.COM.BR" data-mce-href="mailto:HUMBERTO.FURINI@CERFOX.COM.BR">HUMBERTO.FURINI@CERFOX.COM.BR</a> / Senhacerfox05@</p><p>e</p><p>jacob.braga@certajaagro.com.br / JACOB1!</p>
+
+14/05/2026 17:51 - <p>Boa tarde!</p><p><br data-mce-bogus="1"/></p><p>Como mostra o print em anexo "AcessoPortalEvolucao.png", o acesso foi executado normalmente com o usuário Humberto.</p><p><br data-mce-bogus="1"/></p><p>Com o usuario Jacob não consegui pois a senha ou email estão errados.</p>
+
+14/05/2026 17:52 - <p>Vale lembrar que no começo do ano, o portal passou por uma manutenção por conta da troca de Devops.<br/><br/></p>
+
+15/05/2026 17:01 - <p>Boa tarde</p><p><br data-mce-bogus="1"/></p><p>O portal já está on line novamente, conforme a imagem em anexo o seu usuário já tem o acesso.</p><p><br data-mce-bogus="1"/></p><p>Atenciosamente,</p><p>Rodrigo Milanez Rodrigues<br/>Useall Software LTDA</p><p>Para que possamos melhorar nosso atendimento, pedimos que você "Aceite" o caso, informando se a solução atendeu às suas expectativas. Sua opinião é extremamente importante para nós e nos ajuda a oferecer um atendimento ainda melhor.</p>

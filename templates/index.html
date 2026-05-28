@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Casos Inteligente IA - ERP</title>
+    <!-- Google Fonts para tipografia premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Folha de estilos premium -->
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Marked.js para renderizar markdown do Claude com altíssima fidelidade -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+    <!-- Fundo abstrato com gradientes brilhantes dinâmicos -->
+    <div class="gradient-bg">
+        <div class="g1"></div>
+        <div class="g2"></div>
+        <div class="g3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Cabeçalho Principal -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="sparkle-icon">✨</div>
+                <h1>Central de IA<span>.</span></h1>
+            </div>
+            <p class="subtitle">Diagnóstico em Linguagem Natural para Suporte ERP</p>
+            <!-- Seletores de Filtros -->
+            <div class="selectors-wrapper" style="display: inline-flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-top: 15px; width: 100%;">
+                <div class="profile-selector-container" style="margin-top: 0;">
+                    <label for="profile-select">Perfil de Acesso:</label>
+                    <select id="profile-select" class="profile-select">
+                        <option value="suporte" selected>🛠️ Suporte Nível 2 (Interno)</option>
+                        <option value="cliente">👤 Cliente Final (Externo)</option>
+                    </select>
+                </div>
+                <div class="profile-selector-container" style="margin-top: 0;">
+                    <label for="product-select">Filtro por Produto:</label>
+                    <select id="product-select" class="profile-select">
+                        <option value="">🔍 Todos os Produtos</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: 15px;" class="db-status">
+                <span class="status-dot online"></span>
+                <span>Conectado ao PostgreSQL (Porta 5433)</span>
+            </div>
+        </header>
+
+        <!-- Barra de Pesquisa Principal -->
+        <section class="search-section">
+            <form id="search-form" class="search-box">
+                <div class="search-input-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Descreva a situação ou erro do ERP (ex: erro 500 ao gerar nota)..." 
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+                <button type="submit" id="search-btn">
+                    <span>Pesquisar com IA</span>
+                    <div class="btn-glow"></div>
+                </button>
+            </form>
+        </section>
+
+        <!-- Container de Resultados (Oculto por padrão) -->
+        <main id="results-container" class="results-container hidden">
+            
+            <!-- Diagnóstico do Claude (IA) -->
+            <article id="diagnostico-card" class="diagnostico-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="ai-badge">IA</span>
+                        <h2>Diagnóstico Sugerido</h2>
+                    </div>
+                    <!-- Badge de classificação (Configuração, Atualização, Nível 2) -->
+                    <span id="classificacao-badge" class="classificacao-badge">CONFIGURAÇÃO</span>
+                </div>
+                <div class="card-body">
+                    <!-- O Markdown renderizado entrará aqui -->
+                    <div id="diagnostico-content" class="markdown-content"></div>
+                </div>
+            <!-- Casos de Referência Encontrados no Postgres -->
+            <section id="referencias-container-sec" class="referencias-section">
+                <h3>Casos de Referência Usados (<span id="referencias-count">0</span>)</h3>
+                <div id="casos-list" class="casos-list">
+                    <!-- Cards de casos serão inseridos dinamicamente aqui -->
+                </div>
+            </section>
+
+            <!-- Código Fonte Encontrado (Apenas para Suporte) -->
+            <section id="codigo-container-sec" class="codigo-section hidden">
+                <h3>Código Fonte do ERP Relevante (<span id="codigo-count">0</span>)</h3>
+                <div id="codigo-list" class="codigo-list">
+                    <!-- Cards de código fonte serão inseridos dinamicamente aqui -->
+                </div>
+            </section>
+ 
+            <!-- Ações após diagnóstico -->
+            <div class="actions-section">
+                <button id="new-chat-btn" class="new-chat-btn">
+                    <span>🔄 Iniciar Nova Conversa</span>
+                </button>
+            </div>
+            
+        </main>
+ 
+        <!-- Tela de Carregamento (Skeleton / Pulse) -->
+        <div id="loading-state" class="loading-state hidden">
+            <div class="loader-pulse">
+                <div class="spinner"></div>
+                <p>Analisando histórico de casos no Postgres e gerando diagnóstico com o Claude...</p>
+            </div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card small"></div>
+        </div>
+ 
+        <!-- Rodapé -->
+        <footer class="app-footer">
+            <p>MVP RAG Híbrido &copy; 2026. Alimentado por Claude 3.5 Haiku & PostgreSQL 17.</p>
+        </footer>
+    </div>
+ 
+    <!-- Lógica de Frontend JavaScript -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("search-form");
+            const input = document.getElementById("search-input");
+            const searchBtn = document.getElementById("search-btn");
+            const loadingState = document.getElementById("loading-state");
+            const loadingText = loadingState.querySelector("p");
+            const resultsContainer = document.getElementById("results-container");
+            const diagnosticoCard = document.getElementById("diagnostico-card");
+            const diagnosticoContent = document.getElementById("diagnostico-content");
+            const classificacaoBadge = document.getElementById("classificacao-badge");
+            const casosList = document.getElementById("casos-list");
+            const referenciasCount = document.getElementById("referencias-count");
+            const newChatBtn = document.getElementById("new-chat-btn");
+            const profileSelect = document.getElementById("profile-select");
+ 
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const query = input.value.trim();
+                if (!query) return;
+                
+                const perfil = profileSelect.value;
+                const produto = document.getElementById("product-select").value;
+ 
+                // Ajustar texto de carregamento dependendo do perfil
+                if (perfil === "suporte") {
+                    loadingText.textContent = "Analisando histórico de casos no Postgres, escaneando código fonte do ERP e gerando diagnóstico com o Claude...";
+                } else {
+                    loadingText.textContent = "Analisando regras de negócio e gerando explicação com a inteligência artificial...";
+                }
+
+                // Resetar estados
+                resultsContainer.classList.add("hidden");
+                loadingState.classList.remove("hidden");
+                searchBtn.disabled = true;
+ 
+                try {
+                    const response = await fetch("/api/search", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ query: query, perfil: perfil, produto: produto })
+                    });
+ 
+                    const data = await response.json();
+ 
+                    if (response.ok) {
+                        renderResults(data);
+                    } else {
+                        alert(data.error || "Ocorreu um erro ao processar a busca.");
+                    }
+                } catch (err) {
+                    console.error("Erro na busca:", err);
+                    alert("Erro de comunicação com o servidor. Verifique se o app.py está rodando.");
+                } finally {
+                    loadingState.classList.add("hidden");
+                    searchBtn.disabled = false;
+                }
+            });
+ 
+            function renderResults(data) {
+                // 1. Renderizar o diagnóstico do Claude
+                let rawDiagnostico = data.diagnostico;
+                
+                // Extrair e limpar a classificação do diagnóstico
+                let classificacao = "SUPORTE NÍVEL 2"; // Padrão
+                const regexClassificacao = /\[CLASSIFICAÇÃO:\s*([^\]]+)\]/i;
+                const match = rawDiagnostico.match(regexClassificacao);
+                
+                if (match) {
+                    classificacao = match[1].trim().toUpperCase();
+                    // Remove a tag de classificação do corpo do texto para não exibir duplicado
+                    rawDiagnostico = rawDiagnostico.replace(regexClassificacao, "").trim();
+                }
+
+                // Ajustar referências textuais de ticket para caso no diagnóstico
+                rawDiagnostico = rawDiagnostico.replace(/tickets/g, "casos")
+                                               .replace(/Tickets/g, "Casos")
+                                               .replace(/TICKETs/g, "Casos")
+                                               .replace(/TICKETS/g, "CASOS")
+                                               .replace(/ticket/g, "caso")
+                                               .replace(/Ticket/g, "Caso")
+                                               .replace(/TICKET/g, "Caso");
+
+                // 1.1. Substituir e adicionar hyperlinks automáticos em referências a casos no diagnóstico em Markdown bruto
+                if (data.casos && data.casos.length > 0) {
+                    // Guardar links markdown existentes para evitar re-substituição aninhada
+                    const markdownLinks = [];
+                    const regexMdLink = /\[([^\]]+)\]\(([^)]+)\)/g;
+                    
+                    rawDiagnostico = rawDiagnostico.replace(regexMdLink, (match) => {
+                        markdownLinks.push(match);
+                        return `__MD_LINK_PLACEHOLDER_${markdownLinks.length - 1}__`;
+                    });
+
+                    // Substituir referências no texto plano
+                    data.casos.forEach(caso => {
+                        const idLimpo = caso.id; // Já vem limpo sem pontos do backend (ex: "1027595")
+                        const idCasoLimpo = caso.id_caso ? caso.id_caso.replace(/\D/g, "") : "";
+                        
+                        if (idCasoLimpo) {
+                            // Criar regex que aceita pontos opcionais (ex: "1.027.595" ou "1027595")
+                            const regexStr = idLimpo.split("").join("\\.?");
+                            // Pega termos de Caso/Ticket seguidos opcionalmente por # e o número
+                            const regexGeral = new RegExp(`\\b(Caso|caso|Ticket|ticket|TICKET|CASO)?\\s*#?(${regexStr})\\b`, "gi");
+                            
+                            rawDiagnostico = rawDiagnostico.replace(regexGeral, (match) => {
+                                return `[Caso #${idLimpo}](https://useallcloud.com.br/crm/#casos/acompanhamento/${idCasoLimpo})`;
+                            });
+                        }
+                    });
+
+                    // Restaurar links markdown originais, limpando palavras "ticket" e pontos dos números exibidos
+                    rawDiagnostico = rawDiagnostico.replace(/__MD_LINK_PLACEHOLDER_(\d+)__/g, (match, idx) => {
+                        let originalLink = markdownLinks[parseInt(idx)];
+                        
+                        // Limpar termos de ticket
+                        originalLink = originalLink.replace(/tickets/g, "casos")
+                                                   .replace(/Tickets/g, "Casos")
+                                                   .replace(/TICKETs/g, "Casos")
+                                                   .replace(/TICKETS/g, "CASOS")
+                                                   .replace(/ticket/g, "caso")
+                                                   .replace(/Ticket/g, "Caso")
+                                                   .replace(/TICKET/g, "Caso");
+                        
+                        // Remover pontos de numerações no texto visível do link, ex: [Caso #1.027.595](...) -> [Caso #1027595](...)
+                        originalLink = originalLink.replace(/\[([^\]]+)\]/g, (m, text) => {
+                            const cleanText = text.replace(/(\d)\.(\d)/g, "$1$2").replace(/(\d)\.(\d)/g, "$1$2");
+                            return `[${cleanText}]`;
+                        });
+                        
+                        return originalLink;
+                    });
+                }
+
+                // Atualizar o badge de classificação
+                classificacaoBadge.textContent = classificacao;
+                classificacaoBadge.className = "classificacao-badge"; // Resetar classes
+                
+                if (classificacao === "CONFIGURAÇÃO") {
+                    classificacaoBadge.classList.add("badge-config");
+                    diagnosticoCard.className = "diagnostico-card border-config";
+                } else if (classificacao === "ATUALIZAÇÃO") {
+                    classificacaoBadge.classList.add("badge-atualizacao");
+                    diagnosticoCard.className = "diagnostico-card border-atualizacao";
+                } else {
+                    classificacaoBadge.classList.add("badge-nivel2");
+                    diagnosticoCard.className = "diagnostico-card border-nivel2";
+                }
+
+                // Renderizar Markdown para HTML
+                let diagnosticoHtml = marked.parse(rawDiagnostico);
+
+                // Garantir target="_blank" rel="noopener noreferrer" em todos os links
+                diagnosticoHtml = diagnosticoHtml.replace(/<a href=/g, '<a target="_blank" rel="noopener noreferrer" href=');
+
+                diagnosticoContent.innerHTML = diagnosticoHtml;
+ 
+                // 2. Renderizar casos de referência (somente se perfil suporte e houver casos)
+                const referenciasContainerSec = document.getElementById("referencias-container-sec");
+                casosList.innerHTML = "";
+                
+                if (data.perfil === "suporte" && data.casos && data.casos.length > 0) {
+                    referenciasCount.textContent = data.casos.length;
+                    referenciasContainerSec.classList.remove("hidden");
+                    
+                    data.casos.forEach((caso, idx) => {
+                        const card = document.createElement("div");
+                        card.className = "caso-card";
+                        
+                        // Formatar as tags individuais
+                        const tagsHtml = caso.tags 
+                            ? caso.tags.split(",").map(t => `<span class="caso-tag-badge">${t.trim()}</span>`).join("")
+                            : `<span class="caso-tag-badge">Sem tags</span>`;
+ 
+                        // Formatar o ID do Caso (exibido sem pontos) e link de suporte se existir
+                        const idExibido = caso.id; // já vem limpo do backend
+                        const idCasoLimpo = caso.id_caso ? caso.id_caso.replace(/\D/g, "") : "";
+                        const casoNumberHtml = idCasoLimpo
+                            ? `<a href="https://useallcloud.com.br/crm/#casos/acompanhamento/${idCasoLimpo}" target="_blank" class="caso-number-link" title="Ver caso no CRM de suporte" onclick="event.stopPropagation()">#${idExibido}</a>`
+                            : `<span class="caso-number">#${idExibido}</span>`;
+ 
+                        card.innerHTML = `
+                            <div class="caso-summary-row" onclick="toggleCasoDetails(this)">
+                                <div class="caso-info">
+                                    ${casoNumberHtml}
+                                    <h4 class="caso-subject">${caso.assunto}</h4>
+                                </div>
+                                <div class="caso-metadata">
+                                    <span class="caso-type-badge">${caso.tipo}</span>
+                                    <span class="caso-status-badge">${caso.status}</span>
+                                    <span class="expand-chevron">▼</span>
+                                </div>
+                            </div>
+                            <div class="caso-details hidden">
+                                <div class="details-section">
+                                    <h5>Tags do Módulo</h5>
+                                    <div class="caso-tags-container">${tagsHtml}</div>
+                                </div>
+                                <div class="details-grid">
+                                    <div class="details-section">
+                                        <h5>Problema Relatado (IA)</h5>
+                                        <p>${caso.problema_relatado}</p>
+                                    </div>
+                                    <div class="details-section">
+                                        <h5>Solução Aplicada (IA)</h5>
+                                        <p>${caso.solucao_aplicada}</p>
+                                    </div>
+                                </div>
+                                <div class="details-section">
+                                    <h5>Resumo Executivo (IA)</h5>
+                                    <p>${caso.resumo_executivo}</p>
+                                </div>
+                                <div class="details-section">
+                                    <h5>Histórico de Interações</h5>
+                                    <pre class="raw-history">${caso.historico_completo}</pre>
+                                </div>
+                            </div>
+                        `;
+                        casosList.appendChild(card);
+                    });
+                } else {
+                    referenciasContainerSec.classList.add("hidden");
+                }
+ 
+                // 3. Renderizar código fonte do ERP relevante (somente se perfil suporte e houver resultados)
+                const codigoList = document.getElementById("codigo-list");
+                const codigoCount = document.getElementById("codigo-count");
+                const codigoContainerSec = document.getElementById("codigo-container-sec");
+                codigoList.innerHTML = "";
+                
+                if (data.perfil === "suporte" && data.codigo_fonte && data.codigo_fonte.length > 0) {
+                    codigoCount.textContent = data.codigo_fonte.length;
+                    codigoContainerSec.classList.remove("hidden");
+                    
+                    data.codigo_fonte.forEach((item, idx) => {
+                        const card = document.createElement("div");
+                        card.className = "codigo-card";
+                        
+                        card.innerHTML = `
+                            <div class="codigo-summary-row" onclick="toggleCodigoDetails(this)">
+                                <div class="codigo-info">
+                                    <span class="codigo-file-icon">📄</span>
+                                    <h4 class="codigo-file-name" title="${item.caminho_completo}">${item.arquivo}</h4>
+                                </div>
+                                <div class="codigo-metadata">
+                                    <span class="codigo-line-badge">Linha ${item.linha}</span>
+                                    <span class="expand-chevron">▼</span>
+                                </div>
+                            </div>
+                            <div class="codigo-details hidden">
+                                <h5>Trecho de Código Fonte</h5>
+                                <pre class="code-snippet-pre"><code>${escapeHtml(item.snippet)}</code></pre>
+                            </div>
+                        `;
+                        codigoList.appendChild(card);
+                    });
+                } else {
+                    codigoContainerSec.classList.add("hidden");
+                }
+
+                // Mostrar container
+                resultsContainer.classList.remove("hidden");
+                // Scroll suave para os resultados
+                resultsContainer.scrollIntoView({ behavior: "smooth" });
+            }
+ 
+            // Carregar produtos cadastrados para preencher o filtro
+            async function loadProducts() {
+                const productSelect = document.getElementById("product-select");
+                try {
+                    const response = await fetch("/api/produtos");
+                    if (response.ok) {
+                        const products = await response.json();
+                        products.forEach(prod => {
+                            const option = document.createElement("option");
+                            option.value = prod;
+                            option.textContent = `📦 ${prod}`;
+                            productSelect.appendChild(option);
+                        });
+                    }
+                } catch (err) {
+                    console.error("Erro ao carregar lista de produtos:", err);
+                }
+            }
+
+            // Iniciar o carregamento dos produtos
+            loadProducts();
+
+            // Ação de iniciar nova conversa
+            newChatBtn.addEventListener("click", () => {
+                input.value = "";
+                document.getElementById("product-select").value = "";
+                resultsContainer.classList.add("hidden");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                setTimeout(() => {
+                    input.focus();
+                }, 400); // Aguarda o scroll suave terminar para focar
+            });
+        });
+ 
+        // Função auxiliar para escapar HTML no snippet de código
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Função global para expandir/recolher os detalhes de cada caso
+        function toggleCasoDetails(summaryElement) {
+            const card = summaryElement.closest(".caso-card");
+            const details = card.querySelector(".caso-details");
+            const chevron = card.querySelector(".expand-chevron");
+            
+            if (details.classList.contains("hidden")) {
+                details.classList.remove("hidden");
+                chevron.textContent = "▲";
+                chevron.classList.add("active");
+                card.classList.add("expanded");
+            } else {
+                details.classList.add("hidden");
+                chevron.textContent = "▼";
+                chevron.classList.remove("active");
+                card.classList.remove("expanded");
+            }
+        }
+
+        // Função global para expandir/recolher os detalhes do código fonte
+        function toggleCodigoDetails(summaryElement) {
+            const card = summaryElement.closest(".codigo-card");
+            const details = card.querySelector(".codigo-details");
+            const chevron = card.querySelector(".expand-chevron");
+            
+            if (details.classList.contains("hidden")) {
+                details.classList.remove("hidden");
+                chevron.textContent = "▲";
+                chevron.classList.add("active");
+                card.classList.add("expanded");
+            } else {
+                details.classList.add("hidden");
+                chevron.textContent = "▼";
+                chevron.classList.remove("active");
+                card.classList.remove("expanded");
+            }
+        }
+    </script>
+</body>
+</html>
